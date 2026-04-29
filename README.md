@@ -1,279 +1,188 @@
-# Real-Time Facial Emotion Recognition System  
-**Computer Vision + Deep Learning + Real-Time Application**
+# 🎭 Real-Time Facial Emotion Recognition System
 
-This project implements a **real-time facial emotion recognition** system capable of identifying **seven emotional states** from live video or still images.  
-It combines **facial detection, head pose estimation, image preprocessing, deep learning classification**, and a **desktop application interface**.
+> A deep learning-powered desktop application that classifies **7 human emotions** in real-time using a custom CNN trained on FER+ and RAF-DB datasets.
 
-### Recognized Emotions:
-Happiness • Sadness • Anger • Fear • Disgust • Surprise • Neutral
-
----
-
-## ✨ Key Features
-| Feature | Description |
-|--------|-------------|
-| **Real-Time Detection** | Classifies emotions from live webcam feed with low latency |
-| **Head Pose Estimation** | Detects face orientation to improve recognition robustness |
-| **Custom CNN Model** | ~2.28M parameters, optimized for performance & generalization |
-| **Dataset Fusion** | Combined samples from multiple datasets to increase diversity |
-| **Data Augmentation Pipeline** | Rotation, brightness normalization, structural preservation |
-| **Desktop Application** | Built using Tkinter + OpenCV, no browser required |
-
----
-Camera → Face Detection (MediaPipe) → ROI Extraction →
-Preprocessing (Grayscale, 224×224 Resize) → CNN Model →
-Emotion Prediction → GUI Display (Tkinter)
-
-## 🧠 System Architecture
+![Python](https://img.shields.io/badge/Python-3.8+-blue?style=flat-square&logo=python)
+![TensorFlow](https://img.shields.io/badge/TensorFlow-2.x-orange?style=flat-square&logo=tensorflow)
+![OpenCV](https://img.shields.io/badge/OpenCV-4.x-green?style=flat-square&logo=opencv)
+![MediaPipe](https://img.shields.io/badge/MediaPipe-Latest-red?style=flat-square)
+![Accuracy](https://img.shields.io/badge/Validation%20Accuracy-79%25-brightgreen?style=flat-square)
 
 ---
 
-## 🗂 Dataset
-This project merges and processes samples from:
+## 📌 Overview
 
-- **FER-Plus**
-- **RAF-DB**
+This system performs **real-time facial emotion recognition** directly from a webcam feed, static images, or video files. It uses a custom Convolutional Neural Network (CNN) with ~2.28 million parameters, trained on a combined FER+ and RAF-DB dataset.
 
-### Dataset Processing:
-- Removed images without valid detected faces
-- Converted all images to **grayscale**
-- Resized to **224×224**
-- Balanced & expanded classes using augmentation
+Unlike many emotion recognition projects, this system includes **head pose estimation and facial orientation compensation**, making it robust to real-world lighting changes and head movement.
 
 ---
 
-## 🧬 Data Preprocessing & Augmentation
-To improve generalization and deal with class imbalance:
+## 🎯 Detected Emotions
 
-- Horizontal Flip
-- Controlled Angle Rotations
-- Morphological Closing to maintain structure
-- Brightness Normalization based on median luminance
-
-These steps helped the model perform reliably in **real-world lighting and pose variations**.
+| Emotion | Emotion | Emotion |
+|---------|---------|---------|
+| 😊 Happy | 😢 Sad | 😠 Angry |
+| 😨 Fear | 😮 Surprise | 🤢 Disgust |
+| 😐 Neutral | | |
 
 ---
 
-## 🏗 Model Architecture (CNN)
-- Depthwise-Separable Convolutions (MobileNet-inspired)
-- ~**2.28 million** trainable parameters
-- Softmax output for 7 emotion classes
-- Designed for **real-time inference** on CPU
+## 🏗️ Architecture
 
-Model: "sequential"
-_________________________________________________________________
- Layer (type)                Output Shape              Param #   
-=================================================================
- conv2d (Conv2D)             (None, 112, 112, 32)      320       
-                                                                 
- batch_normalization (Batch  (None, 112, 112, 32)      128       
- Normalization)                                                  
-                                                                 
- re_lu (ReLU)                (None, 112, 112, 32)      0         
-                                                                 
- depthwise_conv2d (Depthwis  (None, 112, 112, 32)      320       
- eConv2D)                                                        
-                                                                 
- batch_normalization_1 (Bat  (None, 112, 112, 32)      128       
- chNormalization)                                                
-                                                                 
- re_lu_1 (ReLU)              (None, 112, 112, 32)      0         
-                                                                 
- conv2d_1 (Conv2D)           (None, 112, 112, 64)      2112      
-                                                                 
- batch_normalization_2 (Bat  (None, 112, 112, 64)      256       
- chNormalization)                                                
-                                                                 
- re_lu_2 (ReLU)              (None, 112, 112, 64)      0         
-                                                                 
- depthwise_conv2d_1 (Depthw  (None, 56, 56, 64)        640       
- iseConv2D)                                                      
-                                                                 
- batch_normalization_3 (Bat  (None, 56, 56, 64)        256       
- chNormalization)                                                
-                                                                 
- re_lu_3 (ReLU)              (None, 56, 56, 64)        0         
-                                                                 
- conv2d_2 (Conv2D)           (None, 56, 56, 128)       8320      
-                                                                 
- batch_normalization_4 (Bat  (None, 56, 56, 128)       512       
- chNormalization)                                                
-                                                                 
- re_lu_4 (ReLU)              (None, 56, 56, 128)       0         
-                                                                 
- depthwise_conv2d_2 (Depthw  (None, 56, 56, 128)       1280      
- iseConv2D)                                                      
-                                                                 
- batch_normalization_5 (Bat  (None, 56, 56, 128)       512       
- chNormalization)                                                
-                                                                 
- re_lu_5 (ReLU)              (None, 56, 56, 128)       0         
-                                                                 
- conv2d_3 (Conv2D)           (None, 56, 56, 128)       16512     
-                                                                 
- batch_normalization_6 (Bat  (None, 56, 56, 128)       512       
- chNormalization)                                                
-                                                                 
- re_lu_6 (ReLU)              (None, 56, 56, 128)       0         
-                                                                 
- depthwise_conv2d_3 (Depthw  (None, 28, 28, 128)       1280      
- iseConv2D)                                                      
-                                                                 
- batch_normalization_7 (Bat  (None, 28, 28, 128)       512       
- chNormalization)                                                
-                                                                 
- re_lu_7 (ReLU)              (None, 28, 28, 128)       0         
-                                                                 
- conv2d_4 (Conv2D)           (None, 28, 28, 256)       33024     
-                                                                 
- batch_normalization_8 (Bat  (None, 28, 28, 256)       1024      
- chNormalization)                                                
-                                                                 
- re_lu_8 (ReLU)              (None, 28, 28, 256)       0         
-                                                                 
- depthwise_conv2d_4 (Depthw  (None, 28, 28, 256)       2560      
- iseConv2D)                                                      
-                                                                 
- batch_normalization_9 (Bat  (None, 28, 28, 256)       1024      
- chNormalization)                                                
-                                                                 
- re_lu_9 (ReLU)              (None, 28, 28, 256)       0         
-                                                                 
- conv2d_5 (Conv2D)           (None, 28, 28, 512)       131584    
-                                                                 
- batch_normalization_10 (Ba  (None, 28, 28, 512)       2048      
- tchNormalization)                                               
-                                                                 
- re_lu_10 (ReLU)             (None, 28, 28, 512)       0         
-                                                                 
- depthwise_conv2d_5 (Depthw  (None, 14, 14, 512)       5120      
- iseConv2D)                                                      
-                                                                 
- batch_normalization_11 (Ba  (None, 14, 14, 512)       2048      
- tchNormalization)                                               
-                                                                 
- re_lu_11 (ReLU)             (None, 14, 14, 512)       0         
-                                                                 
- conv2d_6 (Conv2D)           (None, 14, 14, 512)       262656    
-                                                                 
- batch_normalization_12 (Ba  (None, 14, 14, 512)       2048      
- tchNormalization)                                               
-                                                                 
- re_lu_12 (ReLU)             (None, 14, 14, 512)       0         
-                                                                 
- depthwise_conv2d_6 (Depthw  (None, 14, 14, 512)       5120      
- iseConv2D)                                                      
-                                                                 
- batch_normalization_13 (Ba  (None, 14, 14, 512)       2048      
- tchNormalization)                                               
-                                                                 
- re_lu_13 (ReLU)             (None, 14, 14, 512)       0         
-                                                                 
- conv2d_7 (Conv2D)           (None, 14, 14, 512)       262656    
-                                                                 
- batch_normalization_14 (Ba  (None, 14, 14, 512)       2048      
- tchNormalization)                                               
-                                                                 
- re_lu_14 (ReLU)             (None, 14, 14, 512)       0         
-                                                                 
- depthwise_conv2d_7 (Depthw  (None, 14, 14, 512)       5120      
- iseConv2D)                                                      
-                                                                 
- batch_normalization_15 (Ba  (None, 14, 14, 512)       2048      
- tchNormalization)                                               
-                                                                 
- re_lu_15 (ReLU)             (None, 14, 14, 512)       0         
-                                                                 
- conv2d_8 (Conv2D)           (None, 14, 14, 512)       262656    
-                                                                 
- batch_normalization_16 (Ba  (None, 14, 14, 512)       2048      
- tchNormalization)                                               
-                                                                 
- re_lu_16 (ReLU)             (None, 14, 14, 512)       0         
-                                                                 
- depthwise_conv2d_8 (Depthw  (None, 14, 14, 512)       5120      
- iseConv2D)                                                      
-                                                                 
- batch_normalization_17 (Ba  (None, 14, 14, 512)       2048      
- tchNormalization)                                               
-                                                                 
- re_lu_17 (ReLU)             (None, 14, 14, 512)       0         
-                                                                 
- depthwise_conv2d_9 (Depthw  (None, 7, 7, 512)         5120      
- iseConv2D)                                                      
-                                                                 
- batch_normalization_18 (Ba  (None, 7, 7, 512)         2048      
- tchNormalization)                                               
-                                                                 
- re_lu_18 (ReLU)             (None, 7, 7, 512)         0         
-                                                                 
- conv2d_9 (Conv2D)           (None, 7, 7, 1024)        525312    
-                                                                 
- batch_normalization_19 (Ba  (None, 7, 7, 1024)        4096      
- tchNormalization)                                               
-                                                                 
- re_lu_19 (ReLU)             (None, 7, 7, 1024)        0         
-                                                                 
- average_pooling2d (Average  (None, 1, 1, 1024)        0         
- Pooling2D)                                                      
-                                                                 
- dense (Dense)               (None, 1, 1, 700)         717500    
-                                                                 
- dropout (Dropout)           (None, 1, 1, 700)         0         
-                                                                 
- flatten (Flatten)           (None, 700)               0         
-                                                                 
- dense_1 (Dense)             (None, 7)                 4907      
-                                                                 
-=================================================================
-Total params: 2286631 (8.72 MB)
-Trainable params: 2272935 (8.67 MB)
-Non-trainable params: 13696 (53.50 KB)
-
-
+```
+Input (224×224 grayscale)
+        ↓
+   Face Detection (MediaPipe)
+        ↓
+   Face Region Extraction
+        ↓
+   Custom CNN (~2.28M params)
+   ├── Convolutional Layers
+   ├── Pooling Layers
+   ├── Batch Normalization
+   └── Dense Layers
+        ↓
+   Head Pose Estimation (OpenCV)
+        ↓
+   Orientation Compensation
+        ↓
+   Emotion Classification (7 classes)
+```
 
 ---
 
-## ⚙️ Training Configuration
-| Parameter | Value |
-|---------|-------|
-| Epochs | 100 |
-| Optimizer | RMSProp |
-| Loss | Categorical Crossentropy |
-| LR Schedule | Reduce on Plateau |
-| Early Stopping | Patience = 5 |
-| Input Size | **224×224**, Grayscale |
+## 📊 Model Performance
 
----
-
-## 📊 Evaluation
 | Metric | Value |
 |--------|-------|
-| **Validation Accuracy** | **~79%** |
-| **Test Accuracy** | Similar performance across classes |
-
-Add later:
-- Accuracy Curve
-- Loss Curve
-- Confusion Matrix
+| Model Parameters | ~2.28M |
+| Validation Accuracy | **~79%** |
+| Training Dataset | FER+ + RAF-DB (combined) |
+| Input Resolution | 224 × 224 |
+| Classes | 7 emotions |
 
 ---
 
-## 💻 Real-Time Desktop Application
-The application interface was built using **Tkinter**, with **OpenCV** handling frame capture and processing.
+## 🛠️ Tech Stack
 
-### Main Capabilities:
-- Live webcam emotion recognition
-- Image and video file support
-- Display of predicted emotion in real time
-
+| Category | Libraries |
+|----------|-----------|
+| Deep Learning | TensorFlow, Keras |
+| Computer Vision | OpenCV, MediaPipe |
+| Data Processing | NumPy, Data Augmentation |
+| GUI | CustomTkinter |
+| Language | Python 3.8+ |
 
 ---
 
-## 🚀 How to Run
+## ⚙️ Data Pipeline
+
+1. **Dataset**: Combined FER+ and RAF-DB for broader coverage and label quality
+2. **Preprocessing**:
+   - Grayscale conversion
+   - Face region extraction via MediaPipe
+   - Resize to 224 × 224
+3. **Augmentation**:
+   - Class-balancing augmentation to handle FER+ imbalance
+   - Horizontal flip, rotation, brightness shift
+4. **Head Pose Estimation**: Detects yaw/pitch/roll angles to compensate for non-frontal faces
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
 ```bash
-pip install -r requirements.txt
-python app.py
+pip install tensorflow opencv-python mediapipe numpy customtkinter
+```
 
-Ensure your webcam is connected.
+### Clone the Repository
 
+```bash
+git clone https://github.com/JanboutHakim/emotion-recognition-system.git
+cd emotion-recognition-system
+```
+
+### Run the Application
+
+```bash
+python main.py
+```
+
+---
+
+## 🖥️ Features
+
+- ✅ **Live Webcam Feed** — Real-time emotion detection at inference speed
+- ✅ **Image Input** — Run emotion detection on a single image
+- ✅ **Video Input** — Process pre-recorded video files
+- ✅ **Head Pose Compensation** — Handles tilted or angled faces
+- ✅ **Desktop GUI** — Clean interface built with CustomTkinter + OpenCV
+
+---
+
+## 📁 Project Structure
+
+```
+emotion-recognition-system/
+│
+├── model/
+│   ├── train.py              # CNN training script
+│   ├── model_architecture.py # Custom CNN definition
+│   └── emotion_model.h5      # Trained model weights
+│
+├── preprocessing/
+│   ├── data_loader.py        # FER+ and RAF-DB loading
+│   └── augmentation.py       # Data augmentation pipeline
+│
+├── utils/
+│   ├── face_detector.py      # MediaPipe face detection
+│   └── head_pose.py          # Head pose estimation (OpenCV)
+│
+├── gui/
+│   └── app.py                # CustomTkinter GUI
+│
+├── main.py                   # Entry point
+└── README.md
+```
+
+---
+
+## 🔬 Key Challenges Solved
+
+**1. Class Imbalance in FER+**
+FER+ heavily over-represents "Happy" and under-represents "Disgust"/"Fear". Solved with class-balancing augmentation during preprocessing.
+
+**2. Head Pose in Real-World Use**
+Most models fail when the user's face is tilted. Built a head pose estimator using OpenCV's solvePnP to detect and compensate for yaw/pitch/roll.
+
+**3. Lighting Variations**
+Grayscale conversion + normalization significantly improves robustness to changing lighting conditions.
+
+---
+
+## 📚 Datasets
+
+- **FER+** — Microsoft's improved version of the FER2013 dataset with crowd-sourced labels
+- **RAF-DB** — Real-world Affective Faces Database with high-quality natural images
+
+---
+
+## 👤 Author
+
+**Janbout Hakim**  
+Computer Vision & ML Engineer  
+📧 janbouthakim@gmail.com  
+🔗 [GitHub](https://github.com/JanboutHakim) | [LinkedIn](https://www.linkedin.com/in/janbout-hakim-175479223)
+
+---
+
+## 📄 License
+
+This project is open source and available under the [MIT License](LICENSE).
+
+---
+
+*Built as a Final Year Project — University of Aleppo, Computer Engineering (2024)*
