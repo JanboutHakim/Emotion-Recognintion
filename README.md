@@ -1,188 +1,48 @@
-# 🎭 Real-Time Facial Emotion Recognition System
+# EmoCat Facial Expression Classifier
 
-> A deep learning-powered desktop application that classifies **7 human emotions** in real-time using a custom CNN trained on FER+ and RAF-DB datasets.
+EmoCat is a Python desktop project that classifies facial expressions from images, a webcam feed, and video files. It uses MediaPipe to locate faces, OpenCV to process frames, and a Keras convolutional network to score seven labels: anger, disgust, fear, happiness, neutral, sadness, and surprise. The interface displays prediction scores and estimates head pose from facial landmarks.
 
-![Python](https://img.shields.io/badge/Python-3.8+-blue?style=flat-square&logo=python)
-![TensorFlow](https://img.shields.io/badge/TensorFlow-2.x-orange?style=flat-square&logo=tensorflow)
-![OpenCV](https://img.shields.io/badge/OpenCV-4.x-green?style=flat-square&logo=opencv)
-![MediaPipe](https://img.shields.io/badge/MediaPipe-Latest-red?style=flat-square)
-![Accuracy](https://img.shields.io/badge/Validation%20Accuracy-79%25-brightgreen?style=flat-square)
+Built by [Janbout Hakim](https://github.com/JanboutHakim) as a Computer Engineering final-year project at the University of Aleppo in 2024.
 
----
+## Run the desktop app on Windows
 
-## 📌 Overview
+Start with 64-bit Python 3.10 with Tkinter available. The [repository requirements](requirements.txt) list the core inference libraries. This setup also supplies the GUI dependencies and keeps MediaPipe on a version with the [legacy `mp.solutions` API](https://github.com/google-ai-edge/mediapipe/issues/6023).
 
-This system performs **real-time facial emotion recognition** directly from a webcam feed, static images, or video files. It uses a custom Convolutional Neural Network (CNN) with ~2.28 million parameters, trained on a combined FER+ and RAF-DB dataset.
-
-Unlike many emotion recognition projects, this system includes **head pose estimation and facial orientation compensation**, making it robust to real-world lighting changes and head movement.
-
----
-
-## 🎯 Detected Emotions
-
-| Emotion | Emotion | Emotion |
-|---------|---------|---------|
-| 😊 Happy | 😢 Sad | 😠 Angry |
-| 😨 Fear | 😮 Surprise | 🤢 Disgust |
-| 😐 Neutral | | |
-
----
-
-## 🏗️ Architecture
-
-```
-Input (224×224 grayscale)
-        ↓
-   Face Detection (MediaPipe)
-        ↓
-   Face Region Extraction
-        ↓
-   Custom CNN (~2.28M params)
-   ├── Convolutional Layers
-   ├── Pooling Layers
-   ├── Batch Normalization
-   └── Dense Layers
-        ↓
-   Head Pose Estimation (OpenCV)
-        ↓
-   Orientation Compensation
-        ↓
-   Emotion Classification (7 classes)
+```powershell
+git clone https://github.com/JanboutHakim/Emotion-Recognintion.git
+Set-Location Emotion-Recognintion
+py -3.10 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install "tensorflow==2.15.0" "mediapipe==0.10.21" "opencv-contrib-python==4.11.0.86" "jax==0.4.28" "jaxlib==0.4.28" customtkinter Pillow
 ```
 
----
+Before launching, update `ICON_PATH` in [`Helper/CONSTANT.py`](Emotion%20recognition%20project/Interface%20application/Helper/CONSTANT.py). The checked-in value points to the original development machine. This replacement finds the icon in your checkout using the existing `os` import.
 
-## 📊 Model Performance
-
-| Metric | Value |
-|--------|-------|
-| Model Parameters | ~2.28M |
-| Validation Accuracy | **~79%** |
-| Training Dataset | FER+ + RAF-DB (combined) |
-| Input Resolution | 224 × 224 |
-| Classes | 7 emotions |
-
----
-
-## 🛠️ Tech Stack
-
-| Category | Libraries |
-|----------|-----------|
-| Deep Learning | TensorFlow, Keras |
-| Computer Vision | OpenCV, MediaPipe |
-| Data Processing | NumPy, Data Augmentation |
-| GUI | CustomTkinter |
-| Language | Python 3.8+ |
-
----
-
-## ⚙️ Data Pipeline
-
-1. **Dataset**: Combined FER+ and RAF-DB for broader coverage and label quality
-2. **Preprocessing**:
-   - Grayscale conversion
-   - Face region extraction via MediaPipe
-   - Resize to 224 × 224
-3. **Augmentation**:
-   - Class-balancing augmentation to handle FER+ imbalance
-   - Horizontal flip, rotation, brightness shift
-4. **Head Pose Estimation**: Detects yaw/pitch/roll angles to compensate for non-frontal faces
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-```bash
-pip install tensorflow opencv-python mediapipe numpy customtkinter
+```python
+ICON_PATH = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "assets", "main_icon.ico")
+)
 ```
 
-### Clone the Repository
+Run the entry point from the repository root.
 
-```bash
-git clone https://github.com/JanboutHakim/emotion-recognition-system.git
-cd emotion-recognition-system
+```powershell
+.\.venv\Scripts\python.exe ".\Emotion recognition project\Interface application\main.py"
 ```
 
-### Run the Application
+1. Select **Load Model** and open [`model/augnmented_data_18_v2.h5`](Emotion%20recognition%20project/model/augnmented_data_18_v2.h5) inside `Emotion recognition project`.
+2. Select **Predict Image** to open a local image, or choose **WebCam**, enter a camera index such as `0`, and select **Open Camera**.
 
-```bash
-python main.py
-```
+For **Open Video**, set a writable output path in [`Models/life_camera.py`](Emotion%20recognition%20project/Interface%20application/Models/life_camera.py). The current video loop can reach OpenCV with an empty frame at end of file.
 
----
+## Model and training
 
-## 🖥️ Features
+The [training notebook](Emotion%20recognition%20project/training%20codes/Model_Execuation.ipynb) defines a seven-class CNN with 2,286,631 parameters and 224 × 224 grayscale input. Its saved output records **79.36% accuracy** from `model.evaluate(test_batches)` in the original experiment. The [augmentation notebook](Emotion%20recognition%20project/training%20codes/Data_Augmentation.ipynb) covers rotations, horizontal flips, and brightness adjustments for the project’s FER+ and RAF-DB training data. The notebooks use Colab and Drive paths, so rerunning them requires obtaining the datasets separately and updating those paths.
 
-- ✅ **Live Webcam Feed** — Real-time emotion detection at inference speed
-- ✅ **Image Input** — Run emotion detection on a single image
-- ✅ **Video Input** — Process pre-recorded video files
-- ✅ **Head Pose Compensation** — Handles tilted or angled faces
-- ✅ **Desktop GUI** — Clean interface built with CustomTkinter + OpenCV
+## Repository contents
 
----
-
-## 📁 Project Structure
-
-```
-emotion-recognition-system/
-│
-├── model/
-│   ├── train.py              # CNN training script
-│   ├── model_architecture.py # Custom CNN definition
-│   └── emotion_model.h5      # Trained model weights
-│
-├── preprocessing/
-│   ├── data_loader.py        # FER+ and RAF-DB loading
-│   └── augmentation.py       # Data augmentation pipeline
-│
-├── utils/
-│   ├── face_detector.py      # MediaPipe face detection
-│   └── head_pose.py          # Head pose estimation (OpenCV)
-│
-├── gui/
-│   └── app.py                # CustomTkinter GUI
-│
-├── main.py                   # Entry point
-└── README.md
-```
-
----
-
-## 🔬 Key Challenges Solved
-
-**1. Class Imbalance in FER+**
-FER+ heavily over-represents "Happy" and under-represents "Disgust"/"Fear". Solved with class-balancing augmentation during preprocessing.
-
-**2. Head Pose in Real-World Use**
-Most models fail when the user's face is tilted. Built a head pose estimator using OpenCV's solvePnP to detect and compensate for yaw/pitch/roll.
-
-**3. Lighting Variations**
-Grayscale conversion + normalization significantly improves robustness to changing lighting conditions.
-
----
-
-## 📚 Datasets
-
-- **FER+** — Microsoft's improved version of the FER2013 dataset with crowd-sourced labels
-- **RAF-DB** — Real-world Affective Faces Database with high-quality natural images
-
----
-
-## 👤 Author
-
-**Janbout Hakim**  
-Computer Vision & ML Engineer  
-📧 janbouthakim@gmail.com  
-🔗 [GitHub](https://github.com/JanboutHakim) | [LinkedIn](https://www.linkedin.com/in/janbout-hakim-175479223)
-
----
-
-## 📄 License
-
-This project is open source and available under the [MIT License](LICENSE).
-
----
-
-*Built as a Final Year Project — University of Aleppo, Computer Engineering (2024)*
+| Path | Contents |
+| --- | --- |
+| [`Interface application/`](Emotion%20recognition%20project/Interface%20application/) | Tkinter interface, face detection, model inference, and head-pose display |
+| [`model/augnmented_data_18_v2.h5`](Emotion%20recognition%20project/model/augnmented_data_18_v2.h5) | Saved 224 × 224, seven-output Keras model |
+| [`Interface application/assets/model6.h5`](Emotion%20recognition%20project/Interface%20application/assets/model6.h5) | Additional saved model with 48 × 48 grayscale input and seven outputs |
+| [`training codes/`](Emotion%20recognition%20project/training%20codes/) | Data augmentation and model training notebooks |
